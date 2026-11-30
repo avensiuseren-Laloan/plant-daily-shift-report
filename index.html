@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#073763">
+  <meta name="description" content="Plant Daily Shift Report - Plant Department">
+  <meta name="application-name" content="Plant Daily Shift Report">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <title>Plant Daily Shift Report</title>
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;background:#073763;font-family:Arial,sans-serif;overflow:hidden}
+    .app-shell{position:fixed;inset:0;display:flex;flex-direction:column;background:#eef5fb}
+    .shellbar{height:5px;flex:0 0 5px;background:#073763}
+    .frame-wrap{position:relative;flex:1;min-height:0;background:#eef5fb}
+    iframe{display:block;border:0;width:100%;height:100%;background:#eef5fb}
+    .loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#eef5fb;color:#073763;z-index:2;text-align:center;padding:24px}
+    .loading img{width:112px;height:112px;object-fit:contain;border-radius:18px;background:#030c18}
+    .loading strong{font-size:16px}
+    .loading small{color:#5d7187;font-size:12px}
+    .spinner{width:24px;height:24px;border:3px solid #c9d9e8;border-top-color:#073763;border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <div class="shellbar"></div>
+    <div class="frame-wrap">
+      <div class="loading" id="loading">
+        <img src="./icons/icon-192.png" alt="Plant emblem">
+        <strong>Plant Daily Shift Report</strong>
+        <div class="spinner" aria-hidden="true"></div>
+        <small>Membuka aplikasi Plant Department…</small>
+      </div>
+      <iframe id="plantApp" title="Plant Daily Shift Report"
+        src="https://script.google.com/macros/s/AKfycbw2eYB-OU8E09Qmq0OPNKfNf6dZLKElr-1QwkbflZHaeJrTTljosmGeDHM0wxmsZAU/exec"
+        allow="clipboard-read; clipboard-write"
+        referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+  </main>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('Service worker:', err));
+      });
+    }
+    const frame=document.getElementById('plantApp');
+    frame.addEventListener('load',()=>{
+      document.getElementById('loading').style.display='none';
+    });
+    // Fallback to hide the loading layer after redirect/slow Google initialization.
+    setTimeout(()=>{document.getElementById('loading').style.display='none';},18000);
+  </script>
+</body>
+</html>
