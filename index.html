@@ -1,82 +1,48 @@
-
 <!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#073763">
-  <meta name="description" content="Plant Daily Shift Report - Plant Department">
   <meta name="application-name" content="Plant Daily Shift Report">
-
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-  <link rel="apple-touch-icon" href="./icons/icon-192.png">
-
   <title>Plant Daily Shift Report</title>
-
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #073763;
-      color: white;
-      font-family: Arial, sans-serif;
-      text-align: center;
-      padding: 24px;
-    }
-
-    .container {
-      max-width: 360px;
-    }
-
-    img {
-      width: 112px;
-      height: 112px;
-      object-fit: contain;
-      border-radius: 18px;
-    }
-
-    p {
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    a {
-      color: white;
-    }
+    *{box-sizing:border-box}
+    html,body{height:100%;width:100%;margin:0;background:#073763;font-family:Arial,sans-serif}
+    body{overflow:hidden}
+    #app{height:100%;height:100dvh;width:100%;display:flex;flex-direction:column}
+    #loading{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:24px;background:#073763;z-index:1}
+    #loading small{display:block;margin-top:8px;opacity:.8}
+    iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+    .hidden{display:none!important}
+    #fallback{position:absolute;left:12px;right:12px;bottom:12px;padding:10px;border-radius:8px;background:#fff;color:#17324d;font-size:12px;z-index:2}
   </style>
 </head>
-
 <body>
-  <main class="container">
-    <img src="./icons/icon-192.png" alt="Plant emblem">
-    <h2>Plant Daily Shift Report</h2>
-    <p>Menghubungkan ke aplikasi Plant Department...</p>
-    <p id="fallback" hidden>
-      Jika halaman tidak terbuka otomatis,
-      <a href="https://script.google.com/macros/s/AKfycbw2eYB-OU8E09Qmq0OPNKfNf6dZLKElr-1QwkbflZHaeJrTTljosmGeDHM0wxmsZAU/exec">
-        klik di sini
-      </a>.
-    </p>
+  <main id="app">
+    <div id="loading">Plant Daily Shift Report<small>Menghubungkan ke sistem laporan...</small></div>
+    <iframe
+      id="plantApp"
+      title="Plant Daily Shift Report"
+      src="https://script.google.com/macros/s/AKfycbw2eYB-OU8E09Qmq0OPNKfNf6dZLKElr-1QwkbflZHaeJrTTljosmGeDHM0wxmsZAU/exec"
+      allow="clipboard-read; clipboard-write"
+      referrerpolicy="strict-origin-when-cross-origin">
+    </iframe>
+    <div id="fallback" class="hidden">Aplikasi belum berhasil dimuat. Periksa koneksi internet dan pastikan deployment Apps Script dapat diakses oleh pengguna.</div>
   </main>
-
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./service-worker.js')
-        .catch(err => console.warn('Service Worker:', err));
+    const frame=document.getElementById('plantApp');
+    const loading=document.getElementById('loading');
+    let loaded=false;
+    frame.addEventListener('load',()=>{loaded=true;loading.classList.add('hidden')});
+    // Hanya memberi petunjuk bila load event tidak terjadi; tidak mengubah login/data.
+    window.setTimeout(()=>{if(!loaded){loading.classList.add('hidden');document.getElementById('fallback').classList.remove('hidden')}},18000);
+    if('serviceWorker' in navigator){
+      window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
     }
-
-    const appUrl =
-      'https://script.google.com/macros/s/AKfycbw2eYB-OU8E09Qmq0OPNKfNf6dZLKElr-1QwkbflZHaeJrTTljosmGeDHM0wxmsZAU/exec';
-
-    document.getElementById('fallback').hidden = false;
-
-    window.location.replace(appUrl);
   </script>
 </body>
 </html>
